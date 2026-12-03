@@ -1,0 +1,64 @@
+
+.schedule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.schedule p {
+  margin-bottom: 0;
+}
+
+.days {
+  display: flex;
+  gap: 7px;
+  margin: 12px 0 20px;
+}
+
+.days button {
+  padding: 10px;
+  background: #e9edf3;
+  color: #333;
+}
+
+.days button.selected {
+  background: #2563eb;
+  color: white;
+}
+
+.remove {
+  background: #fee2e2;
+  color: #b91c1c;
+  flex: initial;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  margin: 10px 0;
+}
+
+.timeout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeout input {
+  max-width: 100px;
+}
+
+.save {
+  width: 100%;
+  padding: 16px;
+  margin-top: 10px;
+}
+
+.message {
+  text-align: center;
+  color: #2563eb;
+}
