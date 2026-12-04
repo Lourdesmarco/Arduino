@@ -222,7 +222,7 @@ export default function App() {
         <h2>Tiempo máximo encendida</h2>
 
         <p>
-          Tiempo sin presencia antes de apagar la luz.
+          La luz se apaga al detectar presencia o al superar este tiempo.
         </p>
 
         <div className="timeout">
