@@ -1,0 +1,3 @@
+firmware/data/
+.littlefs.bin
+.DS_Store

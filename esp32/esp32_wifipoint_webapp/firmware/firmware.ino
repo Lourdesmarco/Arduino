@@ -3,6 +3,7 @@
 #include <WebServer.h>
 #include <Preferences.h>
 #include <ArduinoJson.h>
+#include <LittleFS.h>
 #include <time.h>
 #include <sys/time.h>
 
@@ -24,6 +25,55 @@ void sendJson(int status, JsonDocument& doc) {
   serializeJson(doc, response);
 
   server.send(status, "application/json", response);
+}
+
+String contentTypeFor(const String& path) {
+  if (path.endsWith(".html")) return "text/html";
+  if (path.endsWith(".css")) return "text/css";
+  if (path.endsWith(".js")) return "application/javascript";
+  if (path.endsWith(".json")) return "application/json";
+  if (path.endsWith(".svg")) return "image/svg+xml";
+  if (path.endsWith(".png")) return "image/png";
+  if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+  if (path.endsWith(".ico")) return "image/x-icon";
+  if (path.endsWith(".woff2")) return "font/woff2";
+  return "text/plain";
+}
+
+bool serveFile(const String& uri) {
+  String path = uri;
+
+  if (path.endsWith("/")) {
+    path += "index.html";
+  }
+
+  if (!LittleFS.exists(path)) {
+    return false;
+  }
+
+  File file = LittleFS.open(path, "r");
+
+  if (!file) {
+    return false;
+  }
+
+  server.streamFile(file, contentTypeFor(path));
+  file.close();
+
+  return true;
+}
+
+void handleNotFound() {
+  if (server.uri().startsWith("/api/")) {
+    server.send(404, "application/json",
+                "{\"error\":\"No encontrado\"}");
+    return;
+  }
+
+  if (serveFile(server.uri())) return;
+  if (serveFile("/index.html")) return;
+
+  server.send(404, "text/plain", "No encontrado");
 }
 
 void handleStatus() {
@@ -163,6 +213,10 @@ void setup() {
 
   Serial.begin(115200);
 
+  if (!LittleFS.begin(true)) {
+    Serial.println("Error montando LittleFS");
+  }
+
   initLight();
   initPresenceSensor();
 
@@ -203,6 +257,8 @@ void setup() {
   server.on("/api/config", HTTP_POST, handleSaveConfig);
   server.on("/api/time", HTTP_POST, handleSetTime);
   server.on("/api/light", HTTP_POST, handleManualLight);
+
+  server.onNotFound(handleNotFound);
 
   server.begin();
 
